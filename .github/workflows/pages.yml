@@ -1,0 +1,33 @@
+name: Saytni joylash
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arxivni ochish
+        run: |
+          mkdir -p _site
+          for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z" -d _site; done
+          [ -f config.js ] && cp config.js _site/
+          touch _site/.nojekyll
+          echo "Fayllar soni: $(find _site -type f | wc -l)"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
